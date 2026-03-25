@@ -1,95 +1,93 @@
-# Cognitive GRC: The Autopilot for SOC2 & ISO Compliance
+# Cognitive GRC: Automated SOC2 and ISO Compliance Engine
 
-Hey there! 👋 Welcome to **Cognitive GRC**. 
-
-I built this project because I was tired of the manual, soul-crushing spreadsheet work involved in gathering evidence for SOC2 Type II and ISO 27001 audits. I wanted an engine that could look at my live infrastructure, look at my company's written policies, and automatically tell me where we drifted from compliance—without me having to take a hundred screenshots.
-
-So, I built Cognitive GRC. It's a localized, AI-driven compliance brain that orchestrates various specialized audit agents to map your real-world environment against your documented security policies.
+Cognitive GRC is an automated compliance mapping and drift detection engine designed to streamline the evidence-gathering process for SOC2 Type II and ISO 27001 audits. By integrating directly with live infrastructure, source control systems, identity providers, and internal policy documents, Cognitive GRC programmatically identifies compliance violations and generates actionable remediation steps.
 
 ---
 
-## 🚀 What it Does
+## Core Capabilities
 
-Cognitive GRC acts as your automated compliance analyst. With a single click on the dashboard, it fires off parallel security audits across different layers of your tech stack:
+Cognitive GRC orchestrates parallel audits across multiple layers of your technology stack, surfacing results through a unified assessment dashboard:
 
-1. **Cloud Infrastructure (AWS):** Checks for S3 versioning (BCDR), IAM MFA enforcement, CloudTrail logging, and RDS backup retention.
-2. **Code & CI/CD (GitHub):** Analyzes your repositories to ensure branch protection, required PR reviews, and change management controls are strictly enforced.
-3. **Identity & Access Management:** Reconciles active AWS IAM accounts against your HR employee roster (CSV) to catch ghost accounts or incomplete offboarding.
-4. **Vendor Risk (OSINT):** Takes your third-party vendor list and uses OSINT searching to automatically assess if your vendors are SOC2 or ISO 27001 certified.
+1. **Cloud Infrastructure Evaluation (AWS):** Validates configurations against security best practices, including S3 object versioning (Business Continuity & Disaster Recovery), IAM MFA enforcement, CloudTrail audit logging, and RDS snapshot retention policies.
+2. **Source Control & CI/CD Auditing (GitHub):** Analyzes repository configurations to ensure the strict enforcement of branch protection rules, required pull request reviews, and change management lifecycle controls.
+3. **Identity & Access Reconciliation (IAM vs. HRIS):** Performs automated comparative analysis between active AWS IAM users and human resources employee rosters. This process highlights ghost accounts, incomplete offboarding sequences, and anomalous access permissions.
+4. **Third-Party Vendor Risk Assessment (OSINT):** Utilizes Open-Source Intelligence to query the compliance posture (SOC2/ISO certifiable status) of listed software supply chain vendors.
 
-Once the data is gathered, the **Compliance Brain** comes in. It uses a Retrieval-Augmented Generation (RAG) pipeline to search through your actual policy PDFs/documents. It cross-references the live audit findings with your policies using an LLM, detects "Compliance Drifts", and even auto-generates Terraform snippets to fix the issues.
+The platform's analytical core, the **Compliance Brain**, leverages a Retrieval-Augmented Generation (RAG) architecture. It cross-references the live audit data against ingested corporate policy documents, utilizing a Large Language Model (LLM) to detect compliance drift, determine risk severity, and auto-generate precise Infrastructure-as-Code (IaC) block remediations.
 
 ---
 
-## 🏗️ Architecture
+## System Architecture
 
-I designed the system to be modular so that you can easily plug in new data sources (like GCP, Azure, or Okta) later. 
+The project employs a modular, agent-based architecture designed for extensibility, allowing for seamless integration of additional data sources and audit protocols.
 
 ```mermaid
 graph TD
-    UI[🖥️ HTML/JS Dashboard] --> API[⚡ FastAPI Backend]
-    API --> DB[🧠 Cognitive Compliance Brain]
+    UI[Web Application Dashboard] --> API[FastAPI Orchestration Layer]
+    API --> DB[Cognitive Compliance Engine]
     
     %% Audit Modules
-    A1[☁️ AWS Agent] --> API
-    A2[🐙 GitHub Auditor] --> API
-    A3[👤 Access Reconciler] --> API
-    VEN[🏢 Vendor OSINT Assessor] --> API
+    A1[AWS Security Agent] --> API
+    A2[GitHub Configuration Auditor] --> API
+    A3[Access & Identity Reconciler] --> API
+    VEN[Vendor Risk OSINT Module] --> API
     
     %% RAG Pipeline
-    RAG[📚 RAG Pipeline] <--> VDB[(ChromaDB)]
+    RAG[Document Retrieval Pipeline] <--> VDB[(ChromaDB Vector Store)]
     RAG --> DB
     
     %% AI Evaluation
-    DB <--> LLM[🤖 Google Gemini 2.5]
+    DB <--> LLM[Google Gemini 2.5 API]
     
     %% Outputs
-    DB --> REP[📄 PDF Report Engine]
-    DB --> SLK[💬 Slack Alerter]
+    DB --> REP[PDF Report Generator]
+    DB --> SLK[Slack Alerting Webhook]
 ```
 
 ---
 
-## 🛠️ Technologies Used
+## Technology Stack
 
-I wanted to keep the stack modern, fast, and local where possible.
+The application is built upon a modern, performance-oriented technology stack:
 
-*   **Backend:** Python 3, FastAPI, asyncio (for parallel agent execution)
-*   **Frontend:** Vanilla JS, HTML, CSS (clean, Apple-inspired aesthetic)
-*   **AI & RAG:** LangChain, Google Gemini API, ChromaDB (local vector store)
-*   **Cloud Interaction:** Boto3 (AWS), PyGithub
-*   **OSINT Search:** Tavily API
-*   **Reporting:** ReportLab (for throwing everything into auditor-ready PDFs)
+*   **Backend & Orchestration:** Python 3.10+, FastAPI, Asyncio
+*   **Frontend Interface:** Vanilla JavaScript, HTML5, CSS3
+*   **Artificial Intelligence & RAG:** LangChain, Google Gemini GenAI API, ChromaDB
+*   **Infrastructure Interaction:** Boto3, Moto (Mocking framework), PyGithub
+*   **External Intelligence:** Tavily Search API
+*   **Documentation & Reporting:** ReportLab
 
 ---
 
-## 💻 Getting Started
+## Deployment & Setup Instructions
 
-You can run the entire platform locally. Out of the box, it's configured to run in "Demo Mode" (using `.csv` data, mock AWS responses via `moto`, and placeholder GitHub constraints) so you can test the AI evaluation without needing production credentials!
+The application can be executed entirely in a localized environment. The default configuration operates in a safe demonstration mode, utilizing `.csv` data mockups, `moto`-based AWS API simulations, and placeholder GitHub repositories.
 
-### 1. Clone & Setup
+### 1. Repository Initialization
+Clone the source code and establish the Python virtual environment:
+
 ```bash
-git clone https://github.com/yourusername/cognitive-grc.git
+git clone https://github.com/your-organization/cognitive-grc.git
 cd cognitive-grc
 python -m venv .venv
-source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+source .venv/bin/activate  # Windows environments: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-### 2. Environment Variables
-Copy the `.env.example` file to `.env` and fill in your keys. At a minimum, you'll need a Google Gemini API key for the brain.
+### 2. Environment Configuration
+Duplicate the provided environment template and supply the requisite API credentials. At a minimum, a Google Gemini API key is required to initialize the Compliance Brain engine.
+
 ```bash
 cp .env.example .env
 ```
-_Note: `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` can be left as `"testing"` if you just want to run the mock environment._
+*Note: The AWS credential variables (`AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`) can comfortably remain as `"testing"` during local execution of the `moto` virtualization environment.*
 
-### 3. Run the App!
+### 3. Application Execution
+Start the FastAPI server:
+
 ```bash
 python main.py
-# Or using uvicorn: uvicorn main:app --reload
+# Alternatively, using the ASGI server directly: uvicorn main:app --reload
 ```
-Then navigate to `http://localhost:8000` in your browser. Throw some policy PDFs into the `data/policies` folder to see the RAG pipeline in action!
 
----
-
-Enjoy automating your audits! Feel free to open PRs or issues if you want to add new audit agents or integrations.
+Navigate to `http://localhost:8000` in your web browser to access the dashboard. To test the RAG pipeline capabilities, deposit relevant corporate policy documents (.pdf, .txt) into the `data/policies` directory before executing an audit.
