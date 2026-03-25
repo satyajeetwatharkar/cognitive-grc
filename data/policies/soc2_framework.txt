@@ -1,0 +1,65 @@
+# GRC Compliance Mapping Tool — Mock SOC2 Framework Summary
+# Source: Condensed from AICPA Trust Services Criteria (TSC) 2017
+
+## CC1 - Control Environment
+CC1.1: The entity demonstrates a commitment to integrity and ethical values.
+CC1.2: The board exercises oversight responsibility.
+CC1.3: Management establishes structures, reporting lines, and authorities.
+CC1.4: The entity demonstrates a commitment to attract, develop, and retain competent individuals.
+CC1.5: The entity requires individuals to be accountable for the pursuit of internal control objectives.
+
+## CC2 - Communication and Information
+CC2.1: The entity obtains information to support the functioning of internal control.
+CC2.2: The entity internally communicates information necessary to support internal control.
+CC2.3: The entity communicates with external parties regarding matters affecting the functioning of internal control.
+
+## CC3 - Risk Assessment
+CC3.1: The entity specifies objectives with sufficient clarity to enable identification of risks.
+CC3.2: The entity identifies risks to the achievement of its objectives and analyzes risks.
+CC3.3: The entity considers the potential for fraud including management override.
+CC3.4: The entity identifies and assesses changes that could significantly impact internal control.
+
+## CC6 - Logical and Physical Access Controls
+CC6.1: The entity implements logical access security software, infrastructure, and architectures.
+  - All users must have Multi-Factor Authentication (MFA) enabled on all systems.
+  - Principle of least privilege must be enforced on all IAM roles and policies.
+  - Access reviews must be conducted quarterly.
+  - Password policy: minimum 12 characters, complexity required, 90-day rotation.
+
+CC6.2: Prior to issuing system credentials and granting system access, the entity registers and authorizes new internal and external users.
+  - All new users must be provisioned through the IT Ticketing System with manager approval.
+  - User accounts must be tied to a current active HR employee record.
+  - Any IAM user without a corresponding HR record must be considered unauthorized.
+  - Account provisioning for contractors requires a signed NDA and manager sponsor.
+
+CC6.3: The entity authorizes, modifies, or removes access to data, software, functions, and other protected information assets.
+  - Access must be revoked within 24 hours of employee termination.
+  - Privileged access (admin) requires additional approval from the Security team.
+  - Access logs must be retained for a minimum of 12 months.
+
+## CC7 - System Operations
+CC7.1: To detect and act upon security events, the entity uses detection and monitoring procedures.
+  - All AWS API calls must be logged via CloudTrail.
+  - GuardDuty must be enabled in all active regions.
+  - Security Hub findings must be reviewed weekly.
+
+CC7.2: The entity monitors system components and the operation of those components for anomalies.
+  - CloudWatch alarms must be configured for unauthorized API calls.
+  - Log retention minimum: 1 year in CloudWatch Logs.
+
+## CC8 - Change Management
+CC8.1: The entity authorizes, designs, develops or acquires, configures, documents, tests, approves, and implements changes to infrastructure, data, software, and procedures.
+  - All production deployments must be peer-reviewed through a Pull Request with at least 1 approving review.
+  - Direct commits to 'main' or 'production' branches are strictly prohibited.
+  - CI/CD pipelines must run automated security scans before merge.
+  - Change management records must be retained for 12 months.
+
+## A1 - Availability
+A1.1: The entity maintains, monitors, and evaluates current processing capacity and use.
+A1.2: The entity authorizes, designs, develops or acquires, and implements environmental protections, software, data back-up processes, and recovery infrastructure.
+  - All production databases (RDS) must have automated backups enabled with at least 7-day retention.
+  - S3 buckets storing critical data must have Versioning enabled.
+  - AWS Backup Vaults must be configured for all production resources.
+  - Recovery Point Objective (RPO): 4 hours maximum.
+  - Recovery Time Objective (RTO): 24 hours maximum.
+  - BCDR drills must be conducted at least annually and documented.

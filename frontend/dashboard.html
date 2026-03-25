@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cognitive GRC - Dashboard</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="dark-mode">
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay">
+        <div class="spinner"></div>
+        <h3 style="color:white; font-weight:400; letter-spacing:0.02em;">Running Compliance Audit...</h3>
+        <p style="color:#aaa; font-size:14px; margin-top:8px;">This may take a moment</p>
+    </div>
+
+    <nav class="navbar" style="position: sticky;">
+        <div class="nav-container" style="max-width: 1400px;">
+            <a href="/" class="logo">
+                <img src="/favicon.svg" alt="Cognitive GRC Logo" class="logo-icon">
+                Cognitive GRC Workspace
+            </a>
+            <div class="nav-links">
+                <a href="#">Settings</a>
+                <a href="#">Documentation</a>
+                <img src="https://ui-avatars.com/api/?name=Admin&background=0071e3&color=fff&rounded=true&size=24" alt="Profile" style="border-radius:50%; margin-left:12px;">
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-layout">
+        <!-- Sidebar Configuration -->
+        <aside class="sidebar">
+            <h3 style="font-size:12px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:16px;">Audit Configuration</h3>
+            
+            <form id="auditForm">
+                <div class="card" style="padding:16px; margin-bottom:16px;">
+                    <h4 style="font-size:14px; margin-bottom:12px; color:#fff;">Modules</h4>
+                    <div class="form-group">
+                        <input type="checkbox" id="run_aws" name="run_aws" value="true" checked>
+                        <label for="run_aws">AWS Environment</label>
+                    </div>
+                    <div class="form-group">
+                        <input type="checkbox" id="run_github" name="run_github" value="true" checked>
+                        <label for="run_github">GitHub Repositories</label>
+                    </div>
+                    <div class="form-group">
+                        <input type="checkbox" id="run_access_reconciliation" name="run_access_reconciliation" value="true" checked>
+                        <label for="run_access_reconciliation">Access Reconciliation</label>
+                    </div>
+                    <div class="form-group">
+                        <input type="checkbox" id="run_vendors" name="run_vendors" value="true" checked>
+                        <label for="run_vendors">Vendor Risk</label>
+                    </div>
+                </div>
+
+                <div class="card" style="padding:16px; margin-bottom:24px;">
+                    <h4 style="font-size:14px; margin-bottom:12px; color:#fff;">Data Inputs</h4>
+                    
+                    <label style="font-size:12px; color:var(--text-muted);">HR Roster (CSV)</label>
+                    <div class="file-input-wrapper">
+                        <div class="file-btn" id="hr-btn">Select File</div>
+                        <input type="file" id="hr_file" name="hr_file" accept=".csv" onchange="document.getElementById('hr-btn').innerText = this.files[0].name">
+                    </div>
+
+                    <label style="font-size:12px; color:var(--text-muted); margin-top:16px; display:block;">Vendors List (CSV)</label>
+                    <div class="file-input-wrapper">
+                        <div class="file-btn" id="vendor-btn">Select File</div>
+                        <input type="file" id="vendor_file" name="vendor_file" accept=".csv" onchange="document.getElementById('vendor-btn').innerText = this.files[0].name">
+                    </div>
+
+                    <label style="font-size:12px; color:var(--text-muted); margin-top:16px; display:block;">Custom Policy (PDF/TXT)</label>
+                    <div class="file-input-wrapper">
+                        <div class="file-btn" id="policy-btn">Select File</div>
+                        <input type="file" id="policy_file" name="policy_file" accept=".csv,.pdf,.txt" onchange="document.getElementById('policy-btn').innerText = this.files[0].name">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Run Full Audit</button>
+            </form>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <div id="pre-run-state">
+                <h1 style="font-size:32px; font-weight:600; margin-bottom:8px; letter-spacing:-0.01em;">Overview</h1>
+                <p style="color:var(--text-muted); font-size:15px; margin-bottom:32px;">Configure your audit modules in the sidebar and click Run to map compliance.</p>
+                
+                <div class="card" style="display:flex; flex-direction:column; align-items:center; justify-content:center; padding:100px 20px; text-align:center; border: 1px dashed #333; background: transparent;">
+                    <img src="/favicon.svg" alt="Cognitive GRC" style="width:64px; opacity:0.3; margin-bottom:16px; filter: grayscale(1);">
+                    <h3 style="color:var(--text-muted); font-weight:400;">Ready for mapping run</h3>
+                </div>
+            </div>
+
+            <!-- Results Section (Hidden until API returns) -->
+            <div id="results-state" style="display:none; animation: fadeIn 0.5s ease-out forwards;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:24px;">
+                    <div>
+                        <h1 style="font-size:32px; font-weight:600; margin-bottom:4px; letter-spacing:-0.01em;">Audit Results</h1>
+                        <p style="color:var(--text-muted); font-size:15px;" id="exec-summary">Executive Summary.</p>
+                    </div>
+                    <a id="download-pdf" href="#" download="Cognitive_GRC_Report.pdf" class="btn btn-secondary" style="font-size:14px; padding:8px 16px; border:1px solid var(--border-color); color:var(--text-color);">↓ Download PDF</a>
+                </div>
+
+                <!-- KPI Grid -->
+                <div class="metric-grid">
+                    <div class="metric-block">
+                        <h4>Total Controls</h4>
+                        <div class="val" id="kpi-controls">0</div>
+                    </div>
+                    <div class="metric-block" style="border-color:rgba(255,59,48,0.3);">
+                        <h4 style="color:#ff3b30;">Drift Alerts</h4>
+                        <div class="val" id="kpi-drifts" style="color:#ff3b30;">0</div>
+                    </div>
+                    <div class="metric-block">
+                        <h4>Critical</h4>
+                        <div class="val" id="kpi-critical">0</div>
+                    </div>
+                    <div class="metric-block">
+                        <h4>Passing</h4>
+                        <div class="val" id="kpi-passing">0</div>
+                    </div>
+                </div>
+
+                <!-- Detailed Lists -->
+                <div class="card">
+                    <h3 class="card-title">Compliance Drifts</h3>
+                    <div id="drifts-container">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+                
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:24px;">
+                    <div class="card">
+                        <h3 class="card-title">AWS Environment</h3>
+                        <div id="aws-container"></div>
+                    </div>
+                    <div class="card">
+                        <h3 class="card-title">Access Reconciliation</h3>
+                        <div id="access-container"></div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Inject JS -->
+    <script src="/js/app.js"></script>
+</body>
+</html>

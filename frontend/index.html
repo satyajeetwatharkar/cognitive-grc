@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cognitive GRC</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="landing-page dark-mode">
+
+    <!-- Premium Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">
+                <img src="/favicon.svg" alt="Cognitive GRC Logo" class="logo-icon">
+                Cognitive GRC
+            </a>
+            <div class="nav-links">
+                <a href="#features">Features</a>
+                <a href="#security">Security</a>
+                <a href="/dashboard.html" class="nav-btn">Launch Platform</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="hero-content fade-in-up">
+            <h1 class="hero-title">Compliance.<br>Redefined.</h1>
+            <p class="hero-subtitle">The ultimate way to manage SOC2 and ISO 27001 mapping. Powered by intelligence, designed for simplicity.</p>
+            <div class="hero-actions">
+                <a href="/dashboard.html" class="btn btn-primary">Start Audit</a>
+                <a href="#features" class="btn btn-secondary">Learn more <span>&rarr;</span></a>
+            </div>
+        </div>
+        <!-- Abstract gradient orb for Apple-like visual flair -->
+        <div class="hero-glow"></div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="feature-grid-section">
+        <div class="feature-card fade-in-up delay-1">
+            <h3>Cloud Native.</h3>
+            <p>Direct AWS read-only integration. Instant drift detection.</p>
+        </div>
+        <div class="feature-card fade-in-up delay-2">
+            <h3>Code Secured.</h3>
+            <p>GitHub repository analysis for true SDLC compliance.</p>
+        </div>
+        <div class="feature-card fade-in-up delay-3">
+            <h3>Identity Reconciled.</h3>
+            <p>Automated IAM vs. HR mapping. Zero access anomalies.</p>
+        </div>
+    </section>
+
+    <script>
+        // Simple Intersection Observer to trigger scroll animations
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.fade-in-up').forEach((el) => {
+            observer.observe(el);
+        });
+        
+        // Trigger initial hero animation
+        setTimeout(() => {
+            document.querySelectorAll('.hero-content.fade-in-up').forEach(el => el.classList.add('visible'));
+        }, 100);
+    </script>
+</body>
+</html>
